@@ -38,7 +38,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         window.titleVisibility = .hidden
         window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
-        window.isMovableByWindowBackground = true
         window.hidesOnDeactivate = false
         window.isRestorable = false
         window.delegate = self
@@ -135,6 +134,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     private func updateFrame() {
         let mini = store.space.mini
+        // In the full window only the header's DragStrip should move the window.
+        // Background dragging competes with the sidebar's reorder gesture.
+        window.isMovableByWindowBackground = mini
         let pin = store.space.pinned
         if pin != pinned {
             pinned = pin
