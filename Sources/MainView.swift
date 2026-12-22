@@ -125,81 +125,10 @@ struct Sidebar: View {
             }
             .padding(.leading,16).padding(.trailing,12).padding(.top,11).padding(.bottom,9)
 
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 4) {
-                        ForEach(store.space.entries) { entry in
-                            TimerRow(store: store,item: entry).id(entry.id)
-                        }
-                        Button { store.panel = .add } label: {
-                            Label("타이머 추가",systemImage: "plus")
-                                .font(.system(size: 13,weight: .semibold)).foregroundStyle(t.muted)
-                                .frame(maxWidth: .infinity).frame(height: 35)
-                                .overlay(RoundedRectangle(cornerRadius: 9)
-                                    .strokeBorder(t.muted.opacity(0.32),style: StrokeStyle(lineWidth: 1,dash: [4,4])))
-                        }.buttonStyle(KeyStyle()).padding(.top,7)
-                    }
-                    .padding(.horizontal,10).padding(.bottom,5)
-                }
-                .onChange(of: store.space.selected) { _, id in
-                    withAnimation(.easeOut(duration: 0.18)) { proxy.scrollTo(id) }
-                }
-                .onAppear { proxy.scrollTo(store.space.selected) }
-            }
+            TimerList(store: store)
             Cat(store: store)
         }
         .background(t.side)
-    }
-}
-
-struct TimerRow: View {
-    @ObservedObject var store: TimerStore
-    let item: Countdown
-    private var t: Theme { store.theme }
-    private var chosen: Bool { item.id == store.space.selected }
-    private var tint: Color { t.tint(item.badge) }
-
-    var body: some View {
-        HStack(spacing: 0) {
-            Button { store.select(item.id) } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: item.badge.rawValue).font(.system(size: 14,weight: .semibold))
-                        .frame(width: 30,height: 30).foregroundStyle(tint)
-                        .background(tint.opacity(0.13),in: RoundedRectangle(cornerRadius: 10))
-                    VStack(alignment: .leading,spacing: 4) {
-                        Text(item.name).font(.system(size: 13,weight: .semibold)).lineLimit(1)
-                        HStack(spacing: 4) {
-                            if item.phase == .finished {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(t.green)
-                            } else if item.phase == .paused {
-                                Image(systemName: "pause.fill").font(.system(size: 9)).foregroundStyle(t.gold)
-                            }
-                            Text(item.display(store.now))
-                                .font(.system(size: 12,weight: .medium,design: .monospaced))
-                                .foregroundStyle(chosen || item.phase == .running ? tint : t.muted)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.leading,10).frame(maxWidth: .infinity,alignment: .leading).frame(height: 55)
-                .contentShape(Rectangle())
-            }.buttonStyle(.plain).help(item.name)
-            GlyphButton(symbol: item.phase.symbol,description: "\(item.name) \(item.phase.verb)",
-                        color: item.phase == .running ? t.top : (chosen ? tint : t.muted),size: 26,font: 10,
-                        fill: item.phase == .running ? tint : t.text.opacity(0.07)) {
-                store.toggle(item.id)
-            }
-            .padding(.trailing,10)
-        }
-        .background(chosen ? tint.opacity(0.135) : .clear,in: RoundedRectangle(cornerRadius: 11))
-        .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(chosen ? tint.opacity(0.44) : .clear,lineWidth: 1))
-        .contextMenu {
-            Button("이름 및 아이콘 변경") { store.select(item.id); store.panel = .edit }
-            Button("시간 설정") { store.select(item.id); store.panel = .time }
-            Button("복제") { store.select(item.id); store.duplicate() }
-            Divider()
-            Button("삭제", role: .destructive) { store.select(item.id); store.panel = .remove }
-        }
     }
 }
 

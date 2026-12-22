@@ -6,6 +6,46 @@ import Foundation
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
 
+        do {
+            let list = TimerStore(defaults: defaults)
+            list.toggle()
+            let second = list.space.entries[1].id
+            list.toggle(second)
+            list.toggle(second)
+            let before = list.space.entries
+            var changes = 0
+            list.onChange = { changes += 1 }
+            list.reorder(before[0].id, to: 2)
+            precondition(list.space.entries == [before[1], before[2], before[0]])
+            precondition(list.item == before[0] && list.space.statusTimer == before[0])
+            list.shift(before[2].id, up: true)
+            precondition(list.space.entries == [before[2], before[1], before[0]])
+            let saved = TimerStore(defaults: defaults)
+            precondition(saved.space.entries == list.space.entries && saved.item == before[0])
+            precondition(saved.item.phase == .running && saved.space.entries[1].phase == .paused)
+            saved.move(1)
+            precondition(saved.item.id == before[2].id)
+            saved.move(-1)
+            precondition(saved.item.id == before[0].id)
+            print("PASS  Timer reorder preserves selection, deadlines, pause state, navigation and saved order")
+
+            list.shift(before[2].id, up: true)
+            list.shift(before[0].id, up: false)
+            list.reorder(second, to: 1)
+            list.reorder(UUID(), to: 0)
+            precondition(changes == 2)
+            list.reorder(before[0].id, to: 0)
+            list.shift(before[2].id, up: false)
+            precondition(list.space.entries == before && changes == 4)
+            list.remove()
+            list.remove()
+            list.shift(list.item.id, up: true)
+            list.shift(list.item.id, up: false)
+            precondition(changes == 6 && list.space.entries.count == 1)
+            defaults.removeObject(forKey: TimerStore.key)
+            print("PASS  First, last and single timer boundaries, invalid moves and no-op drops")
+        }
+
         let store = TimerStore(defaults: defaults)
         store.sound()
         store.startClock()

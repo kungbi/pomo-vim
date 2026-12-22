@@ -139,6 +139,20 @@ final class TimerStore: ObservableObject {
         select(space.entries[(index + delta + count) % count].id)
     }
 
+    func reorder(_ id: UUID, to index: Int) {
+        guard space.entries.indices.contains(index),
+              let source = space.entries.firstIndex(where: { $0.id == id }),
+              source != index else { return }
+        space.entries.move(fromOffsets: IndexSet(integer: source),
+                           toOffset: index > source ? index + 1 : index)
+        persist()
+    }
+
+    func shift(_ id: UUID, up: Bool) {
+        guard let i = space.entries.firstIndex(where: { $0.id == id }) else { return }
+        reorder(id, to: up ? i - 1 : i + 1)
+    }
+
     func toggle(_ id: UUID? = nil) {
         advance()
         guard let i = space.entries.firstIndex(where: { $0.id == (id ?? space.selected) }) else { return }
