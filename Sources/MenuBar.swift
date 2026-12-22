@@ -260,6 +260,10 @@ struct StatusPopover: View {
                     Text("PomoVim 열기").padding(.horizontal,5).frame(height: 27)
                 }.buttonStyle(KeyStyle()).foregroundStyle(t.accent)
                 Spacer()
+                UpdateButton(updates: store.updates, theme: t, compact: true) {
+                    show(false)
+                    store.panel = .updates
+                }.disabled(store.panel != nil)
                 GlyphButton(symbol: store.space.sound ? "speaker.wave.2.fill" : "speaker.slash.fill",
                             description: store.space.sound ? "알림 소리 끄기" : "알림 소리 켜기",
                             color: t.muted,size: 28,font: 13) { store.sound() }

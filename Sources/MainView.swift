@@ -54,6 +54,8 @@ struct MainView: View {
                     Color.black.opacity(0.54).onTapGesture { store.panel = nil }
                     if panel == .focus {
                         FocusPanel(store: store)
+                    } else if panel == .updates {
+                        UpdatePanel(updates: store.updates, theme: t) { store.panel = nil }
                     } else {
                         Dialog(store: store, panel: panel).id(String(describing: panel))
                     }
@@ -370,6 +372,8 @@ struct StatusLine: View {
                 path.addLine(to: CGPoint(x: 0,y: TimerLayout.statusHeight))
             }.fill(color).frame(width: 10)
             Label("\(store.space.running)개 실행 중",systemImage: "timer").padding(.leading,11)
+            Spacer()
+            UpdateButton(updates: store.updates, theme: t, compact: false) { store.panel = .updates }
             Spacer()
             Label("오늘 \(store.space.completed)회 완료",systemImage: "checkmark.circle").padding(.trailing,12)
             Rectangle().fill(t.muted.opacity(0.18)).frame(width: 1,height: 13)

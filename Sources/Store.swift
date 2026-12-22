@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Panel: Equatable {
-    case add, edit, time, shortcuts, focus, remove
+    case add, edit, time, shortcuts, focus, updates, remove
     case replace(Int)
 }
 
@@ -18,6 +18,7 @@ final class TimerStore: ObservableObject {
     var onAlerts: (([TimerAlert]) -> Void)?
     var onPreview: ((TimerAlert) -> Void)?
     let focus: FocusCoordinator
+    let updates: UpdateChecker
     private var lastAdvance = Date()
     private let defaults: UserDefaults?
     private var ticker: Timer?
@@ -26,6 +27,7 @@ final class TimerStore: ObservableObject {
 
     init(defaults: UserDefaults? = .standard, focus: FocusCoordinator? = nil) {
         self.focus = focus ?? FocusCoordinator()
+        updates = UpdateChecker(defaults: defaults)
         self.defaults = defaults
         space = .restore(defaults?.data(forKey: Self.key))
     }

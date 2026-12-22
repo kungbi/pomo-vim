@@ -82,10 +82,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         NSWorkspace.shared.notificationCenter.addObserver(self,selector: #selector(woke),
                                                           name: NSWorkspace.didWakeNotification,object: nil)
         store.startClock()
+        checkForUpdatesIfNeeded()
+        let updateTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkForUpdatesIfNeeded() }
+        }
+        updateTimer.tolerance = 120
         window.makeKeyAndOrderFront(nil)
     }
 
-    @objc private func woke() { store.advance() }
+    private func checkForUpdatesIfNeeded() {
+        Task { await store.updates.check() }
+    }
+
+    @objc private func woke() {
+        store.advance()
+        checkForUpdatesIfNeeded()
+    }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         revealWindow()
@@ -187,8 +199,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     @objc private func toggleSidebar(_ sender: NSMenuItem) { store.toggleSidebar() }
 
+    @objc private func updatePanel(_ sender: NSMenuItem) {
+        if store.space.mini { store.mini() }
+        revealWindow()
+        store.panel = .updates
+    }
+
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(focusPanel(_:)) { return store.panel == nil }
+        if menuItem.action == #selector(focusPanel(_:)) || menuItem.action == #selector(updatePanel(_:)) {
+            return store.panel == nil
+        }
         if menuItem.action == #selector(toggleSidebar(_:)) {
             menuItem.title = store.space.sidebarVisible ? "타이머 목록 숨기기" : "타이머 목록 보기"
             return !small && store.panel == nil && window?.isKeyWindow == true
@@ -206,6 +226,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             return submenu
         }
         let app = group("PomoVim")
+        app.addItem(withTitle: "업데이트 확인…", action: #selector(updatePanel(_:)), keyEquivalent: "").target = self
         app.addItem(withTitle: "Mac 집중 모드…", action: #selector(focusPanel(_:)), keyEquivalent: ",").target = self
         app.addItem(.separator())
         app.addItem(withTitle: "PomoVim 가리기",action: #selector(NSApplication.hide(_:)),keyEquivalent: "h")

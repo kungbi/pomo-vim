@@ -29,6 +29,7 @@ struct Dialog: View {
         case .edit: ("이름 및 아이콘 변경","저장")
         case .shortcuts: ("키보드 단축키","닫기")
         case .focus: ("Mac 집중 모드","닫기")
+        case .updates: ("업데이트 확인","닫기")
         case .remove: ("타이머 삭제","삭제")
         case .replace: ("시간 변경","변경")
         }
@@ -42,7 +43,7 @@ struct Dialog: View {
                        badge: badge, seconds: duration ?? store.item.duration, adding: panel == .add)
         case .time:
             if let duration { store.setDuration(duration) }
-        case .shortcuts, .focus: store.panel = nil
+        case .shortcuts, .focus, .updates: store.panel = nil
         case .remove: store.remove()
         case .replace(let seconds): store.reset(seconds)
         }

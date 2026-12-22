@@ -2,15 +2,25 @@
 
 Neovim 스타일의 macOS 타이머입니다. 집중 25분, 짧은 휴식 5분, 긴 휴식 15분이 기본으로 들어 있습니다.
 
+**[최신 DMG 받기](https://github.com/kungbi/pomo-vim/releases/latest)** · macOS 14 이상 · Apple Silicon 및 Intel
+
 ![PomoVim 기본 화면](Preview.png)
 
 ## 설치
 
-macOS 14 이상의 Apple Silicon 및 Intel Mac용입니다. **PomoVim-1.5.3.dmg**를 열고 왼쪽의 PomoVim 아이콘을 오른쪽 Applications 폴더로 드래그하세요.
+최신 릴리스의 **Assets**에서 `PomoVim-버전.dmg` 파일을 받으세요. DMG를 열고 왼쪽의 PomoVim 아이콘을 오른쪽 Applications 폴더로 드래그하세요.
 
 처음 사용하려면 응용 프로그램 폴더에서 PomoVim을 여세요. 기존 앱을 업데이트한다면 ⌘Q로 먼저 종료하세요. 기존 앱이 개인 응용 프로그램 폴더(`~/Applications`)에 있다면 DMG에서 그 폴더로 직접 복사해 중복 설치를 피할 수 있습니다.
 
 앱에는 로컬 서명만 적용됩니다. 설치 파일은 Developer ID 서명과 Apple 공증을 거치지 않았습니다.
+
+## 업데이트 확인
+
+1.6.0부터 앱을 실행하면 하루 한 번 GitHub의 최신 정식 릴리스를 확인합니다. 새 버전이 있으면 기본 창 하단에 초록색 **업데이트** 버튼이 나타납니다. 타이머가 실행되는 동안 창을 띄우거나 앱을 재시작하지 않습니다.
+
+- 지금 확인하려면 Mac 메뉴에서 **PomoVim → 업데이트 확인…**을 선택하거나 메뉴 막대의 토마토를 누른 뒤 하단의 회전 화살표를 클릭하세요.
+- **DMG 다운로드**를 누르면 기본 브라우저에서 설치 파일을 받습니다. 설치 전에 PomoVim을 종료한 뒤 기존 앱을 교체하세요.
+- **매일 자동으로 업데이트 확인**을 끄면 직접 확인할 때만 GitHub에 연결합니다. 업데이트 요청에 타이머 이름이나 기록, 집중 모드 설정은 포함되지 않습니다.
 
 ## 사용법
 
@@ -105,3 +115,15 @@ open .build/PomoVim.app
 - `./build.sh --universal`은 arm64 및 x86_64 실행 파일을 합쳐 `.build/universal/PomoVim.app`에 저장합니다.
 - `./package.sh`는 Universal 앱을 다시 빌드하고 `dist/PomoVim-<버전>.dmg`을 만듭니다. Finder 배경과 아이콘 배치를 적용하고, 앱 파일과 실행 권한, Applications 링크, 변환 전후의 디스크 내용과 체크섬을 검사합니다. 패키징에는 Python 3과 macOS 기본 도구가 필요합니다.
 - PKG도 필요할 때만 `./package.sh --with-pkg`를 사용하세요.
+
+## 새 버전 배포
+
+`Info.plist`의 버전과 빌드 번호를 올리고 `./test.sh`와 `./package.sh`를 실행하세요. 변경사항을 main에 반영한 다음 앱 버전에 맞는 태그를 푸시합니다.
+
+```sh
+version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+git tag "v$version"
+git push origin "v$version"
+```
+
+GitHub Actions에서 태그와 앱 버전이 일치하는지 확인하고 테스트와 Universal DMG 검증을 통과하면 GitHub Releases에 설치 파일과 SHA-256 체크섬을 게시합니다.
