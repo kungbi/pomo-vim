@@ -1,0 +1,44 @@
+name: Publish macOS DMG
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Match tag to app version
+        run: |
+          version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Test timers, Focus and update checks
+        run: ./test.sh
+      - name: Build and verify the universal installer
+        run: ./package.sh
+      - name: Publish the DMG on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset="dist/PomoVim-$VERSION.dmg"
+          digest="$(shasum -a 256 "$asset" | cut -d ' ' -f 1)"
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          **PomoVim $VERSION** · macOS 14 이상 · Apple Silicon 및 Intel
+
+          아래의 **PomoVim-$VERSION.dmg**를 열고 PomoVim을 응용 프로그램 폴더로 드래그하세요.
+          업데이트할 때는 먼저 ⌘Q로 앱을 종료하고 기존 앱과 같은 폴더에 복사하세요.
+
+          이 빌드는 로컬 서명만 적용했으며 Apple 공증을 받지 않았습니다.
+
+          SHA-256 \`$digest\`
+          EOF
+          gh release create "$GITHUB_REF_NAME" "$asset" --verify-tag \
+            --title "PomoVim $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
