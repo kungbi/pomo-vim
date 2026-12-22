@@ -1,0 +1,10 @@
+.build/
+.DS_Store
+dist/
+.context/
+.env
+.env.*
+*.p12
+*.pem
+*.key
+__pycache__/
